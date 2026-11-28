@@ -13,14 +13,14 @@ import javax.swing.ImageIcon;
 
 public class GerenciadorColisoes {
     private Image spriteImpacto = new ImageIcon(
-    "imagens/tipoTiro/tiro_impacto.png"
+        "imagens/tipoTiro/tiro_impacto.png"
     ).getImage();
     
     private boolean colidem(Entidade a, Entidade b) {
         return Math.abs(a.getPos_x() - b.getPos_x())
-                <= (a.getTam_x() + b.getTam_x())*0.85
+                <= (a.getTam_x() + b.getTam_x()) * 0.85
             && Math.abs(a.getPos_y() - b.getPos_y())
-                <= (a.getTam_y() + b.getTam_y())*0.85;
+                <= (a.getTam_y() + b.getTam_y()) * 0.85;
     }
 
     public boolean verificarColisoes(Jogador jogador, List<Inimigo> inimigos, List<Tiro> tiroJogador, List<Tiro> tiroInimigo, List<Buffing> buffs, Score score, Boss boss) {
@@ -51,32 +51,38 @@ public class GerenciadorColisoes {
         while (inimigoIterator.hasNext()) {
             Inimigo inimigo = inimigoIterator.next();
 
-            if (colidem(jogador, inimigo)) {
-                if (!jogador.receberDano(inimigo.getDano())) {
-                    jogadorMorreu = true;
-                }
-                motor.GerenciadorSom.tocarEfeito("sons/dano.wav");
+            // 1. Remove o inimigo somente após terminar a animação de ataque
+            if (inimigo.deveRemover()) {
                 inimigoIterator.remove();
                 continue;
             }
 
-            Iterator<Tiro> tiroJogadorIterator = tiroJogador.iterator();
-            while (tiroJogadorIterator.hasNext()) {
-                Tiro tiro = tiroJogadorIterator.next();
+            // 2. Aplica dano uma única vez e dispara a animação de ataque na colisão
+            if (!inimigo.isJaCausouDano() && colidem(jogador, inimigo)) {
+                if (!jogador.receberDano(inimigo.getDano())) {
+                    jogadorMorreu = true;
+                }
+                motor.GerenciadorSom.tocarEfeito("sons/dano.wav");
+                inimigo.iniciarAtaque();
+                continue;
+            }
 
-                if (colidem(tiro, inimigo) && !tiro.isEmImpacto()) {
+            // 3. Tiros do jogador acertando o inimigo
+            if (!inimigo.isJaCausouDano()) {
+                Iterator<Tiro> tiroJogadorIterator = tiroJogador.iterator();
+                while (tiroJogadorIterator.hasNext()) {
+                    Tiro tiro = tiroJogadorIterator.next();
 
-                    // Troca a imagem do tiro pela imagem de impacto
-                    tiro.iniciarImpacto(spriteImpacto);
+                    if (colidem(tiro, inimigo) && !tiro.isEmImpacto()) {
+                        tiro.iniciarImpacto(spriteImpacto);
+                        boolean vivo = inimigo.receberDano(tiro.getDano());
 
-                    // Aplica o dano no inimigo
-                    boolean vivo = inimigo.receberDano(tiro.getDano());
-
-                    if (!vivo) {
-                        score.pontuar(10 * inimigo.getTipoInimigo());
-                        GerenciadorSom.tocarEfeito("sons/inimigo_morte.wav");
-                        inimigoIterator.remove();
-                        break;
+                        if (!vivo) {
+                            score.pontuar(10 * inimigo.getTipoInimigo());
+                            GerenciadorSom.tocarEfeito("sons/inimigo_morte.wav");
+                            inimigoIterator.remove();
+                            break;
+                        }
                     }
                 }
             }
@@ -87,8 +93,16 @@ public class GerenciadorColisoes {
         while (tiroInimigoIterator.hasNext()) {
             Tiro tiro = tiroInimigoIterator.next();
 
-            if (colidem(tiro, jogador)) {
+            if (tiro.isFeixeExpirado()) {
                 tiroInimigoIterator.remove();
+                continue;
+            }
+
+            if (colidem(tiro, jogador)) {
+                // Só remove se for projétil comum (feixe contínuo permanece ativo até expirar)
+                if (tiro.getTam_y() <= 15) {
+                    tiroInimigoIterator.remove();
+                }
 
                 boolean vivo = jogador.receberDano(tiro.getDano());
 

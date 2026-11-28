@@ -1,17 +1,28 @@
 package entidades;
 
+import java.awt.Graphics;
 import java.awt.Image;
+import java.util.HashMap;
+import java.util.Map;
+import javax.swing.ImageIcon;
 
 public class Tiro extends Entidade {
+
+    private static final Map<String, Image[]> CACHE_PROJETEIS = new HashMap<>();
 
     private boolean acertou;
     private boolean emImpacto = false;
     private int tempoImpacto = 10;
+    private boolean desenharQuadrado = false;
 
     private Image[] framesAnimacao;
     private Image[] framesImpacto;
     private int frameAtual = 0;
     private int contadorAnimacao = 0;
+    private Inimigo donoFeixe = null;
+    private int duracaoFeixe = 0;
+    private int direcaoVoo = 1;
+    private boolean jaNasceu = false;
 
     public Tiro(int vida, int dano, double vel_x, double vel_y, double cadencia, double tam_x, double tam_y) {
         super(vida, dano, vel_x, vel_y, cadencia, tam_x, tam_y);
@@ -25,19 +36,64 @@ public class Tiro extends Entidade {
             setSprite(framesAnimacao[0]);
         }
     }
+   public void configurarComoFeixe(Inimigo dono, int duracaoFrames) {
+        this.donoFeixe = dono;
+        this.duracaoFeixe = duracaoFrames;
+        this.desenharQuadrado = false; // desenha esticado verticalmente como feixe
+    }
+
+    public boolean isFeixeExpirado() {
+        return this.donoFeixe != null && this.duracaoFeixe <= 0;
+    }
 
     public void setFramesImpacto(Image[] framesImpacto) {
         this.framesImpacto = framesImpacto;
     }
 
-   private int direcaoVoo = 1;
-    private boolean jaNasceu = false;
+    // Carrega os 16 frames de ataque de um inimigo (ex: "baigon/ataque" ou "chama/ataque") usando cache
+    public void carregarAnimacaoInimigo(String pastaAcao, double escala) {
+        this.escalaVisual = escala;
+        this.desenharQuadrado = true;
+
+        if (!CACHE_PROJETEIS.containsKey(pastaAcao)) {
+            Image[] frames = new Image[16];
+            for (int i = 0; i < 16; i++) {
+                String caminho = String.format("imagens/%s/frame_%02d.png", pastaAcao, i);
+                frames[i] = new ImageIcon(caminho).getImage();
+            }
+            CACHE_PROJETEIS.put(pastaAcao, frames);
+        }
+
+        setFramesAnimacao(CACHE_PROJETEIS.get(pastaAcao));
+    }
+
+   @Override
+    public void desenhar(Graphics g) {
+        if (desenharQuadrado && sprite != null && sprite.getWidth(null) > 0 && !emImpacto) {
+            double raioVisual = Math.max(getTam_x(), getTam_y()) * this.escalaVisual;
+
+            int x = (int) (getPos_x() - raioVisual);
+            int y = (int) (getPos_y() - raioVisual);
+            int tamanho = (int) (raioVisual * 2);
+
+            g.drawImage(sprite, x, y, tamanho, tamanho, null);
+        } else if (donoFeixe != null && sprite != null && sprite.getWidth(null) > 0) {
+            
+            int x = (int) (getPos_x() - getTam_x());
+            int y = (int) (getPos_y() - getTam_y());
+            int w = (int) (getTam_x() * 2);
+            int h = (int) (getTam_y() * 2);
+            g.drawImage(sprite, x, y, w, h, null);
+        } else {
+            super.desenhar(g);
+        }
+    }
+
 
     private void atualizarAnimacao() {
         if (emImpacto) {
             contadorAnimacao++;
             if (framesImpacto != null && framesImpacto.length > 0) {
-                // Mantém exatamente o ritmo de impacto que já ficou fluido
                 if (contadorAnimacao >= 2) {
                     contadorAnimacao = 0;
                     int indice = Math.min(frameAtual, framesImpacto.length - 1);
@@ -46,7 +102,6 @@ public class Tiro extends Entidade {
                 }
             }
         } else if (framesAnimacao != null && framesAnimacao.length > 0) {
-            // Voo em 60 FPS (1 frame por tick): nasce completo e depois pulsa na ponta
             int indiceSeguro = Math.min(frameAtual, framesAnimacao.length - 1);
             setSprite(framesAnimacao[indiceSeguro]);
 
@@ -82,7 +137,6 @@ public class Tiro extends Entidade {
         return this.acertou;
     }
 
-    // Inicia o efeito de impacto (usa framesImpacto se existirem, ou a imagem única como fallback)
     public void iniciarImpacto(Image imagemFallback) {
         this.emImpacto = true;
         this.frameAtual = 0;
@@ -90,7 +144,6 @@ public class Tiro extends Entidade {
 
         if (framesImpacto != null && framesImpacto.length > 0) {
             setSprite(framesImpacto[0]);
-            // Faz a duração do impacto bater exatamente com a quantidade de frames (2 ticks por frame)
             this.tempoImpacto = framesImpacto.length * 2;
         } else if (imagemFallback != null) {
             setSprite(imagemFallback);
@@ -101,22 +154,25 @@ public class Tiro extends Entidade {
         return emImpacto;
     }
 
-    // Controla a duração e avança os quadros do impacto
     public boolean atualizarImpacto() {
         atualizarAnimacao();
         tempoImpacto--;
         return tempoImpacto <= 0;
     }
 
-// Atualiza a posicao horizontal e vertical do tiro
-    @Override 
+    @Override
     public void mover() {
-       setPos_x(getPos_x() + getVel_x()); 
+        if (this.donoFeixe != null) {
+            this.duracaoFeixe--;
+           
+            setPos_x(this.donoFeixe.getPos_x());
+            setPos_y(this.donoFeixe.getPos_y() + this.donoFeixe.getTam_y() + getTam_y());
+            atualizarAnimacao();
+            return;
+        }
+
+        setPos_x(getPos_x() + getVel_x());
         setPos_y(getPos_y() - getVel_y());
         atualizarAnimacao();
-    }
-
-    public void trocarSpriteImpacto(Image imagem) {
-        setSprite(imagem);
     }
 }

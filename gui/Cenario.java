@@ -122,19 +122,12 @@ public class Cenario extends JPanel implements ActionListener, KeyListener {
         ArrayList<Buffing> buffs = motorJogo.getBuffs();
 
         // 4. Desenhar inimigos
-        for (Inimigo en : enemies) {
-            switch (en.getTipoInimigo()) {
-                case 1 -> g.setColor(Color.ORANGE);
-                case 2 -> g.setColor(Color.MAGENTA);
-                case 3 -> g.setColor(Color.RED);
-                default -> g.setColor(Color.WHITE);
-            }
-            int x = (int) (en.getPos_x() - en.getTam_x());
-            int y = (int) (en.getPos_y() - en.getTam_y());
-            int largura = (int) (en.getTam_x() * 2);
-            int altura = (int) (en.getTam_y() * 2);
-            g.fillRect(x, y, largura, altura);
-        }
+      for (Inimigo en : enemies) {
+    if (!motorJogo.isGameOver() || en.isAtacando()) {
+        en.atualizarAnimacao();
+    }
+    en.desenhar(g);
+}
 
         // 5. Desenhar buffs (com sprite)
         for (Buffing b : buffs) {
