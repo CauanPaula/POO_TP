@@ -27,7 +27,7 @@ public class Menu {
     public interface OuvinteResolucao {
         void aoMudar(int largura, int altura, boolean telaCheia);
     }
-    // ====== Ajustes fáceis de mexer ======
+
     private static final String TITULO = "BULLET BUGS";
     private static final String[] OPCOES_PRINCIPAL = {"JOGAR", "CONFIGURAÇÕES"};
     private static final String[] OPCOES_CONFIG = {"SOM", "VOLUME", "RESOLUÇÃO", "VOLTAR"};
@@ -36,7 +36,7 @@ public class Menu {
     private static final int TAM_CARD = 120;      // lado de cada quadrado
     private static final int ESPACO_CARD = 26;    // espaço entre quadrados
     private static final int ALTURA_INSETO = 300; // altura do inseto gigante
-    // =====================================
+   
 
     private static final Font FONTE_TITULO = new Font("Arial", Font.BOLD, 56);
     private static final Font FONTE_BOTAO = new Font("Arial", Font.BOLD, 24);
@@ -103,9 +103,7 @@ public class Menu {
         }
     }
 
-    // ------------------------------------------------------------------
-    // Carregamento
-    // ------------------------------------------------------------------
+    
 
     private static Image carregarImagem(String caminho) {
         try {
@@ -140,9 +138,9 @@ public class Menu {
         }
     }
 
-    // ------------------------------------------------------------------
+   
     // Controle
-    // ------------------------------------------------------------------
+  
 
     public void voltarAoInicio() {
         tela = Tela.PRINCIPAL;
@@ -259,9 +257,7 @@ public class Menu {
         GerenciadorSom.tocarEfeito("sons/selecao.wav");
     }
 
-    // ------------------------------------------------------------------
     // Desenho
-    // ------------------------------------------------------------------
 
     public void desenhar(Graphics g0, int w, int h) {
         Graphics2D g = (Graphics2D) g0.create();
@@ -293,8 +289,7 @@ public class Menu {
         g.fillRect(0, 0, w, h);
     }
 
-    // ---------- Tela principal ----------
-
+    //  Tela principal 
     private void desenharPrincipal(Graphics2D g, int w, int h) {
         fundo(g, fundoPrincipal, w, h);
         vinheta(g, w, h, 170);
@@ -340,7 +335,7 @@ public class Menu {
         centralizado(g, texto, x + bw / 2, y + bh / 2 + 9);
     }
 
-    // ---------- Seleção de inseto ----------
+    //  Seleção de inseto 
 
     private void desenharSelecao(Graphics2D g, int w, int h) {
         fundo(g, fundoSelecao, w, h);
@@ -469,7 +464,7 @@ public class Menu {
         }
     }
 
-    // ---------- Configurações ----------
+    //  Configurações 
 
    private void desenharConfig(Graphics2D g, int w, int h) {
         fundo(g, fundoConfig, w, h);
@@ -530,7 +525,7 @@ public class Menu {
         }
         dica(g, w, h, "W/S navega  •  A/D ou setas ajustam  •  Esc para voltar");
     }
-    // ---------- Utilitários de desenho ----------
+    //  Utilitários de desenho 
 
     /** Desenha a imagem mantendo a proporção, cabendo em maxW x maxH, centrada em (cx, cy). */
     private void desenharAjustada(Graphics2D g, Image img, int cx, int cy, int maxW, int maxH) {
