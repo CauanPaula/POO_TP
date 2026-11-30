@@ -37,7 +37,7 @@ public class Jogo {
     private int buffSpawnTimer;
 
     private Boss boss;
-    private int proximoScoreBoss = 1500;
+    private int proximoScoreBoss;
     private int nivelBoss = 1;
 
     private int nivelDeDificuldade;
@@ -69,7 +69,7 @@ public class Jogo {
         score.setNomePlayer("Jogador 1"); 
 
         this.nivelDeDificuldade = 1;
-        this.timerDaDificuldade = 40;
+        this.timerDaDificuldade = 40; //Tempo do nivel 2
         this.timer = this.FPS * 30;
         this.cronometroPosNivel3 = 1;
         this.relogio = new int[2];
@@ -87,7 +87,7 @@ public class Jogo {
         this.buffSpawnTimer = 0;
         this.coolDownTiroJogador = 0;
         this.boss = null;
-        this.proximoScoreBoss = 250;
+        this.proximoScoreBoss = 1500;
         this.nivelBoss = 1;
 
         this.leftPressed = false; 
@@ -222,13 +222,14 @@ public class Jogo {
         this.enemySpawnTimer++;
         int limiteSpawn = Math.max(10, 40 - (this.nivelDeDificuldade * 5));
         int dano;
+        double velY;
 
         if (this.nivelDeDificuldade == 1) {
             if (this.enemySpawnTimer >= limiteSpawn) {
                 int tipoDeInimigo = 3;
                 dano = 10;
                 int vidaInimigo = (tipoDeInimigo * 2) + this.nivelDeDificuldade;
-                double velY = 2.0 + (5 - tipoDeInimigo) + (this.nivelDeDificuldade * 0.5);
+                velY = 2.0 + (5 - tipoDeInimigo) + (this.nivelDeDificuldade * 0.5);
 
                 Inimigo novoInimigo = new Inimigo(vidaInimigo, dano, 0, velY, 1, 15, 15, tipoDeInimigo);
 
@@ -246,7 +247,7 @@ public class Jogo {
                 int tipoDeInimigo = random.nextInt(2) + 2;
 
                 int vidaInimigo = (tipoDeInimigo * 2) + this.nivelDeDificuldade;
-                double velY = 2.0 + (5 - tipoDeInimigo) + (this.nivelDeDificuldade * 0.5);
+                velY = 2.0 + (5 - tipoDeInimigo) + (this.nivelDeDificuldade * 0.5);
                 if (tipoDeInimigo == 2) {
                     dano = 1;
                 } else {
@@ -267,14 +268,19 @@ public class Jogo {
                 int tipoDeInimigo = random.nextInt(3) + 1;
 
                 int vidaInimigo = (tipoDeInimigo * 3) + this.nivelDeDificuldade;
-                double velY = 2.0 + (5 - tipoDeInimigo) + (this.nivelDeDificuldade * 0.5);
+                if (tipoDeInimigo == 1){
+                    velY = 7.0 + (this.nivelDeDificuldade * 0.5);
+                } else {
+                    velY = 2.0 + (5 - tipoDeInimigo) + (this.nivelDeDificuldade * 0.5);
+                }
+
                 if (tipoDeInimigo == 2 || tipoDeInimigo == 1) {
                     dano = 1;
                 } else {
                     dano = 10;
                 }
 
-                Inimigo novoInimigo = new Inimigo(vidaInimigo, dano, 0, velY, 2, 15, 15, tipoDeInimigo);
+                Inimigo novoInimigo = new Inimigo(vidaInimigo, dano, 0, velY, 3, 15, 15, tipoDeInimigo);
 
                 double enemyX = 20 + random.nextInt(Math.max(1, this.tamanhoTelaX - 40));
                 novoInimigo.setPos_x(enemyX);
@@ -288,7 +294,13 @@ public class Jogo {
                 int tipoDeInimigo = random.nextInt(3) + 1;
 
                 int vidaInimigo = (tipoDeInimigo * 3) + this.nivelDeDificuldade;
-                double velY = 2.0 + (5 - tipoDeInimigo) + (this.nivelDeDificuldade * 0.5);
+
+                if (tipoDeInimigo == 1){
+                    velY = 7.0 + (this.nivelDeDificuldade * 0.5);
+                } else {
+                    velY = 2.0 + (5 - tipoDeInimigo) + (this.nivelDeDificuldade * 0.5);
+                }
+
                 if (tipoDeInimigo == 2 || tipoDeInimigo == 1) {
                     dano = 3;
                 } else {

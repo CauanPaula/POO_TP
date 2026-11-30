@@ -151,13 +151,13 @@ public class Inimigo extends Entidade implements Atirador {
   @Override
     public void disparar(GerenciadorTiros gerenciador) {
         double posY = getPos_y() + getTam_y();
-        double velY = -8.0;
+        double velY = -15.0;
 
         Tiro newTiro;
 
         if (getTipoInimigo() == 1) {
             // Cria o Tiro já com a hitbox do feixe (50px de largura x 180px de comprimento)
-            newTiro = new Tiro(1, getDano(), 0.0, velY, getCadencia(), 25.0, 90.0);
+            newTiro = new Tiro(1, getDano(), 0.0, velY, getCadencia(), 25.0, 150.0);
             newTiro.setPos_x(getPos_x());
             newTiro.setPos_y(posY + 90.0);
             newTiro.carregarAnimacaoInimigo("lanca/tiro", 2.0);
