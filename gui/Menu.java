@@ -31,7 +31,7 @@ public class Menu {
     private static final String TITULO = "BULLET BUGS";
     private static final String[] OPCOES_PRINCIPAL = {"JOGAR", "CONFIGURAÇÕES"};
     private static final String[] OPCOES_CONFIG = {"SOM", "VOLUME", "RESOLUÇÃO", "VOLTAR"};
-    private static final int[][] RESOLUCOES = {{800, 600}, {1024, 768}, {1280, 960}, {0, 0}};
+    private static final int[][] RESOLUCOES = {{800, 600}, {1024, 768}, {1280, 960}};
 
     private static final int TAM_CARD = 120;      // lado de cada quadrado
     private static final int ESPACO_CARD = 26;    // espaço entre quadrados

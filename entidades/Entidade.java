@@ -130,10 +130,8 @@ import java.awt.Graphics;public class Entidade {
         this.vida = vida;
     }
 
-    public void setDano(int dano) {
-        if (dano < 5) {
-            this.dano = dano;
-        }
+    public void setDano(int dano) {      
+        this.dano = dano;
     }
 
     public void setVelocidade(double vel_x, double vel_y) {

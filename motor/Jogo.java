@@ -333,7 +333,7 @@ public class Jogo {
     public void gerarEAtualizarBuffs() {
         this.buffSpawnTimer++;
 
-        if (this.buffSpawnTimer >= 1000) {
+        if (this.buffSpawnTimer >= 700) {
             TipoDeBuff[] opcoesBuff = TipoDeBuff.values();
             int indiceSorteado = random.nextInt(opcoesBuff.length);
 
