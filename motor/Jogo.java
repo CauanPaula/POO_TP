@@ -269,7 +269,7 @@ public class Jogo {
 
                 int vidaInimigo = (tipoDeInimigo * 3) + this.nivelDeDificuldade;
                 if (tipoDeInimigo == 1){
-                    velY = 7.0 + (this.nivelDeDificuldade * 0.5);
+                    velY = 4.0 + (this.nivelDeDificuldade * 0.5);
                 } else {
                     velY = 2.0 + (5 - tipoDeInimigo) + (this.nivelDeDificuldade * 0.5);
                 }
@@ -296,7 +296,7 @@ public class Jogo {
                 int vidaInimigo = (tipoDeInimigo * 3) + this.nivelDeDificuldade;
 
                 if (tipoDeInimigo == 1){
-                    velY = 7.0 + (this.nivelDeDificuldade * 0.5);
+                    velY = 4.0 + (this.nivelDeDificuldade * 0.5);
                 } else {
                     velY = 2.0 + (5 - tipoDeInimigo) + (this.nivelDeDificuldade * 0.5);
                 }
